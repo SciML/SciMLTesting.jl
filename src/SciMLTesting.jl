@@ -155,11 +155,6 @@ function read_test_groups(test_dir::AbstractString)
     return out
 end
 
-# Whether a declared group runs as part of "All". QA is always excluded from "All"
-# (it is its own CI lane); any group with `in_all = false` opts out (curated All).
-_group_in_all(name::AbstractString, opts::AbstractDict) =
-    name != "QA" && get(opts, "in_all", true) == true
-
 # A test_groups.toml section with a `group` key pointing at another group is a
 # CI-matrix-only alias: it runs that group's body under a different arch/os cell
 # (e.g. a 32-bit lane `["Core 32-bit"] group = "Core" arch = "x86"`) and has no
@@ -2026,7 +2021,7 @@ function _run_folder_group(
         for name in sort!(collect(keys(group_table)))
             name in ("Core", "QA") && continue
             _group_alias_target(name, group_table[name]) === nothing || continue
-            _group_in_all(name, group_table[name]) || continue
+            get(group_table[name], "in_all", true) == true || continue
             _run_group_folder(test_dir, name, default_parent)
         end
         return nothing
