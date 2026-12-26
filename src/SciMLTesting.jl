@@ -57,11 +57,6 @@ export current_group, activate_group_env, run_qa, run_explicit_imports, detect_s
     develop_sources!, run_tests, run_everything, read_test_groups,
     with_clean_persistent_tasks_sources, run_api_docs, public_api_names, public_reexports
 
-# Group names that are never sublibraries and never named functional groups: the
-# routing keywords `run_tests` and `detect_sublibrary_group` reserve.
-# "Everything" is the uncurated full-suite aggregate (see `run_tests` / `run_everything`).
-const RESERVED_GROUPS = ("All", "Core", "QA", "Everything")
-
 # Registry of optional (weakdep) QA tool modules, populated by a package extension
 # in `__init__` when the user `using`s the tool. Only `JET` is registered this way;
 # `Aqua` and `ExplicitImports` are direct deps and always available, so they need no
@@ -2395,10 +2390,8 @@ function run_tests(;
         return nothing
     end
 
-    # Sublibrary routing (monorepo). Guard against the empty group and the reserved
-    # names being misdetected as a sublibrary: `isdir(joinpath(lib_dir, ""))` is
-    # true, which previously routed an unselected/"All" group to a bogus sublibrary.
-    if lib_dir !== nothing && !isempty(group) && !(group in RESERVED_GROUPS)
+    # Sublibrary routing (monorepo). An empty group would match lib_dir itself.
+    if lib_dir !== nothing && !isempty(group)
         sublib, subgroup = detect_sublibrary_group(group, lib_dir)
         if !isempty(sublib) && isdir(joinpath(lib_dir, sublib))
             Pkg.activate(joinpath(lib_dir, sublib))
