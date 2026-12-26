@@ -1562,10 +1562,8 @@ function _autodocs_renders(
     category in block.order || return false
     # Documenter collects docstrings from the listed modules themselves, so a submodule
     # of a listed module is not covered unless it is listed too.
-    if block.modules !== nothing
-        components = _module_components(mod)
-        any(==(components), block.modules) || return false
-    end
+    components = _module_components(mod)
+    any(==(components), block.modules) || return false
     if !isempty(block.pages)
         (!isempty(path) && any(page -> endswith(path, page), block.pages)) || return false
     end
